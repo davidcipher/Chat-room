@@ -6,3 +6,5 @@ dist/
 .vercel/
 supabase/.temp/
 *.tsbuildinfo
+
+.vercel
