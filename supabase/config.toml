@@ -1,0 +1,4 @@
+project_id = "public-chat-room"
+
+[functions.send-message]
+verify_jwt = false
