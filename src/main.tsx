@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
-import { ArrowDown, ArrowUpRight, Check, Globe2, Hash, LoaderCircle, MessageCircle, Send, ShieldCheck, Sparkles, WifiOff } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Check, Globe2, Hash, LoaderCircle, Send, ShieldCheck, Sparkles, WifiOff } from 'lucide-react';
 import { mergeMessages, validateMessage, type Message } from './chat';
 import './style.css';
 
@@ -9,6 +9,14 @@ const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const db = url && key ? createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
 type Pending = { id: string; body: string; failed: boolean; error?: string };
+function ChatMark({ size = 22, dotColor = '#7161c9' }: { size?: number; dotColor?: string }) {
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <path d="M6.5 4A3.5 3.5 0 0 0 3 7.5v7A3.5 3.5 0 0 0 6.5 18H8v3l4-3h5.5a3.5 3.5 0 0 0 3.5-3.5v-7A3.5 3.5 0 0 0 17.5 4z" fill="currentColor"/>
+    <circle cx="8" cy="11" r="1" fill={dotColor}/>
+    <circle cx="12" cy="11" r="1" fill={dotColor}/>
+    <circle cx="16" cy="11" r="1" fill={dotColor}/>
+  </svg>;
+}
 function App() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [pending, setPending] = useState<Pending[]>([]);
@@ -104,12 +112,12 @@ function App() {
   }
   const day = (date: string) => new Date(date).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
   return <div className="app-shell">
-    <header className="site-header"><a className="brand" href="/" aria-label="Common Room home"><span className="brand-icon"><MessageCircle size={21}/></span>common<span className="brand-light">room</span><span className="brand-period">.</span></a><span className="header-note"><Globe2 size={15}/> Open to everyone</span></header>
+    <header className="site-header"><a className="brand" href="/" aria-label="Common Room home"><span className="brand-icon"><ChatMark size={24}/></span>common<span className="brand-light">room</span><span className="brand-period">.</span></a><span className="header-note"><Globe2 size={15}/> Open to everyone</span></header>
     <main className="layout">
       <aside className="intro"><span className="eyebrow"><span/> A PLACE TO CONNECT</span><h1>Good conversations<br/>start with <span>hello.</span></h1><p className="intro-copy">One room. All of us.<br/>Drop a thought, share a little, or just listen.<br/>You’re welcome here.</p><div className="room-card"><div className="room-card-icon"><Hash size={22}/></div><div><strong>The common room</strong><p>One shared, public conversation</p></div><ArrowUpRight size={18}/></div><div className="room-details"><div><ShieldCheck size={19}/><p><strong>Just be yourself. Anonymously.</strong><span>No names, no accounts, no sign-up.</span></p></div><div><Sparkles size={19}/><p><strong>A little kindness goes a long way.</strong><span>Keep it friendly. There’s a person on the other side.</span></p></div></div><div className="intro-footer">A small corner of the internet.<br/>A little more human.</div></aside>
-      <section className="chat-panel" aria-label="Public chat room"><div className="chat-header"><div className="channel-icon"><Hash size={22}/></div><div className="channel-title"><h2>the-common-room</h2><p>Everyone belongs here</p></div><span className={`connection ${status}`} role="status">{status === 'offline' ? <WifiOff size={13}/> : <span/>}{status === 'connected' ? 'Live' : status === 'offline' ? 'Offline' : 'Connecting'}</span></div>
+      <section className="chat-panel" aria-label="Public chat room"><div className="chat-header"><div className="channel-icon"><ChatMark size={24} dotColor="#f4f1fb"/></div><div className="channel-title"><h2>the-common-room</h2><p>Everyone belongs here</p></div><span className={`connection ${status}`} role="status">{status === 'offline' ? <WifiOff size={13}/> : <span/>}{status === 'connected' ? 'Live' : status === 'offline' ? 'Offline' : 'Connecting'}</span></div>
       <div className="conversation" ref={list} onScroll={() => { const el = list.current!; nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 90; if (nearBottom.current) setUnread(false); }}>
-        <div className="welcome"><span className="welcome-icon"><MessageCircle size={24}/></span><h3>A shared space. A fresh thought.</h3><p>Messages are public and stay in the room.<br/>Say something kind. Start something interesting.</p><span className="welcome-label"><Globe2 size={12}/> PUBLIC ROOM</span></div>
+        <div className="welcome"><span className="welcome-icon"><ChatMark size={28} dotColor="#f6f3fc"/></span><h3>A shared space. A fresh thought.</h3><p>Messages are public and stay in the room.<br/>Say something kind. Start something interesting.</p><span className="welcome-label"><Globe2 size={12}/> PUBLIC ROOM</span></div>
         {older && <button className="load-earlier" onClick={() => void loadEarlier()} disabled={loadingOlder}>{loadingOlder ? 'Loading…' : 'Load earlier messages'}</button>}
         {loading && <div className="loading"><LoaderCircle className="spin" size={18}/> Opening the conversation…</div>}
         {!loading && !messages.length && !pending.length && <div className="empty"><span>There’s room for your first hello.</span><p>Be the one to start the conversation.</p></div>}
